@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialLinkr Advanced - AI-Powered Link Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark-mode {
+            background: #1a1a1a;
+            color: #ffffff;
+        }
+        .dark-mode .bg-white {
+            background: #2d2d2d !important;
+            color: #ffffff;
+        }
+        .dark-mode .text-gray-600 {
+            color: #a0a0a0 !important;
+        }
+        .dark-mode .border-gray-200 {
+            border-color: #404040 !important;
+        }
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .risk-low { color: #10B981; }
+        .risk-medium { color: #F59E0B; }
+        .risk-high { color: #EF4444; }
+    </style>
+</head>
+<body class="min-h-screen transition-all duration-300" id="body">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-link text-2xl"></i>
+                    <h1 class="text-2xl font-bold">SocialLinkr Advanced</h1>
+                    <span class="bg-white bg-opacity-20 px-2 py-1 rounded-full text-xs">v3.0</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="darkModeToggle" class="p-2 rounded-lg bg-white bg-opacity-20 hover:bg-opacity-30 transition-all">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button id="historyBtn" class="p-2 rounded-lg bg-white bg-opacity-20 hover:bg-opacity-30 transition-all">
+                        <i class="fas fa-history"></i>
+                    </button>
+                    <button id="analyticsBtn" class="p-2 rounded-lg bg-white bg-opacity-20 hover:bg-opacity-30 transition-all">
+                        <i class="fas fa-chart-bar"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Main Analysis Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Input Section -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fas fa-search mr-2 text-blue-500"></i>
+                        Analyze Social Media Content
+                    </h2>
+                    
+                    <!-- Platform Selection -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Select Platform:</label>
+                        <div class="flex flex-wrap gap-2">
+                            <button class="platform-btn active" data-platform="twitter">
+                                <i class="fab fa-twitter"></i> Twitter/X
+                            </button>
+                            <button class="platform-btn" data-platform="facebook">
+                                <i class="fab fa-facebook"></i> Facebook
+                            </button>
+                            <button class="platform-btn" data-platform="instagram">
+                                <i class="fab fa-instagram"></i> Instagram
+                            </button>
+                            <button class="platform-btn" data-platform="linkedin">
+                                <i class="fab fa-linkedin"></i> LinkedIn
+                            </button>
+                            <button class="platform-btn" data-platform="tiktok">
+                                <i class="fab fa-tiktok"></i> TikTok
+                            </button>
+                            <button class="platform-btn" data-platform="general">
+                                <i class="fas fa-globe"></i> General
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Content Input -->
+                    <div class="mb-4">
+                        <label for="contentInput" class="block text-sm font-medium text-gray-700 mb-2">
+                            Paste your social media content:
+                        </label>
+                        <textarea 
+                            id="contentInput" 
+                            rows="6" 
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                            placeholder="Paste your social media post, bio, or any content with links here..."></textarea>
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-sm text-gray-500" id="charCount">0 characters</span>
+                            <div class="flex space-x-2">
+                                <button id="clearBtn" class="text-sm text-gray-500 hover:text-red-500">
+                                    <i class="fas fa-trash"></i> Clear
+                                </button>
+                                <button id="pasteBtn" class="text-sm text-gray-500 hover:text-blue-500">
+                                    <i class="fas fa-paste"></i> Paste
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex space-x-3">
+                        <button id="analyzeBtn" class="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition-all font-medium">
+                            <i class="fas fa-search mr-2"></i>
+                            Analyze Links
+                        </button>
+                        <button id="bulkAnalyzeBtn" class="bg-green-600 text-white py-3 px-6 rounded-lg hover:bg-green-700 transition-all font-medium">
+                            <i class="fas fa-layer-group mr-2"></i>
+                            Bulk Analysis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div id="resultsSection" class="hidden">
+                    <!-- Summary Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-white rounded-lg shadow p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-600">Total Links</p>
+                                    <p class="text-2xl font-bold text-blue-600" id="totalLinks">0</p>
+                                </div>
+                                <i class="fas fa-link text-blue-500 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-600">Sentiment</p>
+                                    <p class="text-lg font-bold" id="sentimentScore">Neutral</p>
+                                </div>
+                                <i class="fas fa-heart text-pink-500 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-600">Risk Level</p>
+                                    <p class="text-lg font-bold" id="riskLevel">Low</p>
+                                </div>
+                                <i class="fas fa-shield-alt text-green-500 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-600">Safe Links</p>
+                                    <p class="text-2xl font-bold text-green-600" id="safeLinks">0</p>
+                                </div>
+                                <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Charts Section -->
+                    <div class="bg-white rounded-lg shadow mb-4">
+                        <button class="w-full p-4 text-left flex items-center justify-between hover:bg-gray-50" onclick="toggleSection('chartsSection')">
+                            <h3 class="text-lg font-semibold">
+                                <i class="fas fa-chart-pie mr-2 text-blue-600"></i>Analytics Charts
+                            </h3>
+                            <i class="fas fa-chevron-down transition-transform" id="chartsToggle"></i>
+                        </button>
+                        <div id="chartsSection" class="hidden border-t">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+                                <div class="bg-gray-50 rounded-lg p-3">
+                                    <h4 class="text-sm font-semibold mb-2">Link Categories</h4>
+                                    <canvas id="categoryChart" width="300" height="200"></canvas>
+                                </div>
+                                <div class="bg-gray-50 rounded-lg p-3">
+                                    <h4 class="text-sm font-semibold mb-2">Risk Distribution</h4>
+                                    <canvas id="riskChart" width="300" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Links Table -->
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold flex items-center">
+                                <i class="fas fa-list mr-2 text-gray-600"></i>
+                                Detailed Analysis
+                            </h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">URL</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Safety</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="linksTableBody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Links will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Quick Stats -->
+                <div class="bg-white rounded-lg shadow p-4">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <i class="fas fa-tachometer-alt mr-2 text-purple-500"></i>
+                        Quick Stats
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Analyses Today</span>
+                            <span class="font-semibold" id="todayCount">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Total Links Checked</span>
+                            <span class="font-semibold" id="totalLinksChecked">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Avg Risk Score</span>
+                            <span class="font-semibold" id="avgRiskScore">0.0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-white rounded-lg shadow p-4">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <i class="fas fa-clock mr-2 text-orange-500"></i>
+                        Recent Activity
+                    </h3>
+                    <div id="recentActivity" class="space-y-2">
+                        <p class="text-gray-500 text-sm">No recent activity</p>
+                    </div>
+                </div>
+
+                <!-- Tips & Insights -->
+                <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg shadow p-4 text-white">
+                    <h3 class="text-lg font-semibold mb-3 flex items-center">
+                        <i class="fas fa-lightbulb mr-2"></i>
+                        Pro Tips
+                    </h3>
+                    <div class="space-y-2 text-sm">
+                        <p>• Check shortened URLs for safety</p>
+                        <p>• Monitor sentiment in your content</p>
+                        <p>• Review link categories regularly</p>
+                        <p>• Use bulk analysis for efficiency</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 flex items-center space-x-4">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <span class="text-lg">Analyzing content...</span>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentPlatform = 'twitter';
+        let isDarkMode = false;
+        let categoryChart = null;
+        let riskChart = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            loadQuickStats();
+            loadRecentActivity();
+        });
+
+        function initializeEventListeners() {
+            // Platform selection
+            document.querySelectorAll('.platform-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentPlatform = this.dataset.platform;
+                });
+            });
+
+            // Character count
+            document.getElementById('contentInput').addEventListener('input', function() {
+                document.getElementById('charCount').textContent = this.value.length + ' characters';
+            });
+
+            // Buttons
+            document.getElementById('analyzeBtn').addEventListener('click', analyzeContent);
+            document.getElementById('clearBtn').addEventListener('click', clearContent);
+            document.getElementById('pasteBtn').addEventListener('click', pasteContent);
+            document.getElementById('darkModeToggle').addEventListener('click', toggleDarkMode);
+            document.getElementById('historyBtn').addEventListener('click', showHistory);
+            document.getElementById('analyticsBtn').addEventListener('click', showAnalytics);
+        }
+
+        async function analyzeContent() {
+            const content = document.getElementById('contentInput').value.trim();
+            if (!content) {
+                alert('Please enter some content to analyze');
+                return;
+            }
+
+            showLoading(true);
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        content: content,
+                        platform: currentPlatform
+                    })
+                });
+
+                const data = await response.json();
+                displayResults(data);
+                loadQuickStats();
+                loadRecentActivity();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while analyzing the content');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayResults(data) {
+            // Show results section
+            document.getElementById('resultsSection').classList.remove('hidden');
+
+            // Update summary cards
+            document.getElementById('totalLinks').textContent = data.total_links;
+            document.getElementById('sentimentScore').textContent = data.sentiment_label.charAt(0).toUpperCase() + data.sentiment_label.slice(1);
+            
+            const riskLevel = data.risk_score < 0.3 ? 'Low' : data.risk_score < 0.7 ? 'Medium' : 'High';
+            document.getElementById('riskLevel').textContent = riskLevel;
+            document.getElementById('riskLevel').className = `text-lg font-bold risk-${riskLevel.toLowerCase()}`;
+            
+            const safeLinksCount = data.links.filter(link => link.is_safe).length;
+            document.getElementById('safeLinks').textContent = safeLinksCount;
+
+            // Update charts
+            updateCategoryChart(data.categories);
+            updateRiskChart(data.links);
+
+            // Update links table
+            updateLinksTable(data.links);
+
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateCategoryChart(categories) {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            
+            if (categoryChart) {
+                categoryChart.destroy();
+            }
+
+            const labels = Object.keys(categories);
+            const data = Object.values(categories).map(cat => cat.count);
+            const colors = Object.values(categories).map(cat => cat.color);
+
+            categoryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels.map(label => label.charAt(0).toUpperCase() + label.slice(1)),
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateRiskChart(links) {
+            const ctx = document.getElementById('riskChart').getContext('2d');
+            
+            if (riskChart) {
+                riskChart.destroy();
+            }
+
+            const safeCount = links.filter(link => link.is_safe).length;
+            const unsafeCount = links.length - safeCount;
+
+            riskChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Safe Links', 'Risky Links'],
+                    datasets: [{
+                        data: [safeCount, unsafeCount],
+                        backgroundColor: ['#10B981', '#EF4444'],
+                        borderWidth: 1,
+                        borderColor: ['#059669', '#DC2626']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateLinksTable(links) {
+            const tbody = document.getElementById('linksTableBody');
+            tbody.innerHTML = '';
+
+            links.forEach(link => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-4 w-4">
+                                <i class="fas fa-external-link-alt text-gray-400"></i>
+                            </div>
+                            <div class="ml-2">
+                                <div class="text-sm font-medium text-gray-900 truncate max-w-xs">
+                                    <a href="${link.url}" target="_blank" class="hover:text-blue-600">${link.url}</a>
+                                </div>
+                                <div class="text-sm text-gray-500">${link.domain}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            ${link.category}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${link.status_code || 'N/A'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${link.is_safe ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${link.is_safe ? 'Safe' : 'Risky'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button class="text-blue-600 hover:text-blue-900 mr-2" onclick="viewLinkDetails('${link.url}')">
+                            <i class="fas fa-info-circle"></i>
+                        </button>
+                        <button class="text-green-600 hover:text-green-900" onclick="copyLink('${link.url}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function clearContent() {
+            document.getElementById('contentInput').value = '';
+            document.getElementById('charCount').textContent = '0 characters';
+            document.getElementById('resultsSection').classList.add('hidden');
+        }
+
+        async function pasteContent() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('contentInput').value = text;
+                document.getElementById('charCount').textContent = text.length + ' characters';
+            } catch (err) {
+                console.error('Failed to read clipboard contents: ', err);
+            }
+        }
+
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            document.getElementById('body').classList.toggle('dark-mode');
+            const icon = document.querySelector('#darkModeToggle i');
+            icon.className = isDarkMode ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').classList.toggle('hidden', !show);
+        }
+
+        async function loadQuickStats() {
+            try {
+                const response = await fetch('/analytics');
+                const data = await response.json();
+                
+                document.getElementById('todayCount').textContent = data.total_analyses;
+                document.getElementById('totalLinksChecked').textContent = data.total_links;
+                document.getElementById('avgRiskScore').textContent = '0.2'; // Placeholder
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadRecentActivity() {
+            try {
+                const response = await fetch('/history');
+                const data = await response.json();
+                
+                const container = document.getElementById('recentActivity');
+                container.innerHTML = '';
+                
+                if (data.length === 0) {
+                    container.innerHTML = '<p class="text-gray-500 text-sm">No recent activity</p>';
+                    return;
+                }
+                
+                data.slice(0, 5).forEach(analysis => {
+                    const item = document.createElement('div');
+                    item.className = 'text-sm text-gray-600 border-l-2 border-blue-500 pl-2';
+                    item.innerHTML = `
+                        <div class="font-medium">${analysis.platform}</div>
+                        <div class="text-xs text-gray-500">${analysis.total_links} links • ${analysis.created_at}</div>
+                    `;
+                    container.appendChild(item);
+                });
+            } catch (error) {
+                console.error('Error loading recent activity:', error);
+            }
+        }
+
+        function showHistory() {
+            alert('History feature coming soon!');
+        }
+
+        function showAnalytics() {
+            alert('Advanced analytics dashboard coming soon!');
+        }
+
+        function viewLinkDetails(url) {
+            alert(`Link details for: ${url}`);
+        }
+        
+        // Toggle collapsible sections
+        function toggleSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            const toggle = document.getElementById(sectionId.replace('Section', 'Toggle'));
+            
+            if (section.classList.contains('hidden')) {
+                section.classList.remove('hidden');
+                toggle.classList.add('rotate-180');
+            } else {
+                section.classList.add('hidden');
+                toggle.classList.remove('rotate-180');
+            }
+        }
+
+        function copyLink(url) {
+            navigator.clipboard.writeText(url).then(() => {
+                // Show temporary success message
+                const button = event.target;
+                const originalClass = button.className;
+                button.className = 'fas fa-check text-green-600';
+                setTimeout(() => {
+                    button.className = originalClass;
+                }, 1000);
+            });
+        }
+
+        // Add CSS for platform buttons
+        const style = document.createElement('style');
+        style.textContent = `
+            .platform-btn {
+                padding: 8px 16px;
+                border: 2px solid #e5e7eb;
+                border-radius: 8px;
+                background: white;
+                color: #6b7280;
+                font-size: 14px;
+                font-weight: 500;
+                cursor: pointer;
+                transition: all 0.2s;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .platform-btn:hover {
+                border-color: #3b82f6;
+                color: #3b82f6;
+            }
+            .platform-btn.active {
+                border-color: #3b82f6;
+                background: #3b82f6;
+                color: white;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

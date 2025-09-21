@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialLinkr - Social Media Link Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .loading {
+            display: none;
+        }
+        .loading.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-4">
+        <div class="container mx-auto px-4">
+            <div class="text-center">
+                <h1 class="text-4xl font-bold mb-2">
+                    <i class="fas fa-rocket mr-3"></i>SocialLinkr
+                </h1>
+                <p class="text-lg opacity-90">Advanced Social Media Link Analytics Platform</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-4">
+        <!-- Analysis Form -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6 card-hover">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-search mr-3 text-blue-600"></i>Analyze Your Content
+            </h2>
+            
+            <!-- Platform Selection -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Select Platform:</label>
+                <div class="flex flex-wrap gap-3">
+                    <button class="platform-btn active" data-platform="twitter">
+                        <i class="fab fa-twitter mr-2"></i>Twitter/X
+                    </button>
+                    <button class="platform-btn" data-platform="facebook">
+                        <i class="fab fa-facebook mr-2"></i>Facebook
+                    </button>
+                    <button class="platform-btn" data-platform="instagram">
+                        <i class="fab fa-instagram mr-2"></i>Instagram
+                    </button>
+                    <button class="platform-btn" data-platform="linkedin">
+                        <i class="fab fa-linkedin mr-2"></i>LinkedIn
+                    </button>
+                    <button class="platform-btn" data-platform="tiktok">
+                        <i class="fab fa-tiktok mr-2"></i>TikTok
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Input -->
+            <div class="mb-6">
+                <label for="content" class="block text-sm font-medium text-gray-700 mb-3">
+                    Paste your social media content:
+                </label>
+                <textarea 
+                    id="content" 
+                    rows="6" 
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Paste tweets, posts, bios, or any social media content here..."
+                ></textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-4">
+                <button id="analyzeBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-chart-line mr-2"></i>Analyze Links
+                </button>
+                <button id="bulkBtn" class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-layer-group mr-2"></i>Bulk Analysis
+                </button>
+                <button id="clearBtn" class="bg-gray-600 hover:bg-gray-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-trash mr-2"></i>Clear
+                </button>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="loading" class="loading mt-6 text-center">
+                <div class="inline-flex items-center px-4 py-2 font-semibold leading-6 text-sm shadow rounded-md text-white bg-blue-500">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Analyzing your content...
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="hidden">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                <div class="bg-white rounded-lg shadow-lg p-3 card-hover">
+                    <div class="flex items-center">
+                        <div class="p-2 rounded-full bg-blue-100 text-blue-600">
+                            <i class="fas fa-link text-lg"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-xs font-medium text-gray-600">Total Links</p>
+                            <p id="totalLinks" class="text-lg font-bold text-gray-900">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="flex items-center">
+                        <div class="p-2 rounded-full bg-green-100 text-green-600">
+                            <i class="fas fa-check-circle text-lg"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-xs font-medium text-gray-600">Unique Links</p>
+                            <p id="uniqueLinks" class="text-lg font-bold text-gray-900">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="flex items-center">
+                        <div class="p-2 rounded-full bg-yellow-100 text-yellow-600">
+                            <i class="fas fa-tags text-lg"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-xs font-medium text-gray-600">Categories</p>
+                            <p id="totalCategories" class="text-lg font-bold text-gray-900">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="flex items-center">
+                        <div id="riskIndicator" class="p-2 rounded-full bg-red-100 text-red-600">
+                            <i class="fas fa-shield-alt text-lg"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Risk Level</p>
+                            <p id="riskLevel" class="text-2xl font-bold text-gray-900">Low</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-chart-pie mr-2 text-blue-600"></i>Link Categories
+                    </h3>
+                    <canvas id="categoryChart" width="400" height="300"></canvas>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-chart-bar mr-2 text-green-600"></i>Top Domains
+                    </h3>
+                    <canvas id="domainChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+
+            <!-- Detailed Results -->
+            <div class="bg-white rounded-lg shadow-lg p-8 card-hover">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-list mr-2 text-purple-600"></i>Detailed Analysis
+                    </h3>
+                    <div class="flex gap-3">
+                        <button id="exportCsv" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors">
+                            <i class="fas fa-download mr-2"></i>Export CSV
+                        </button>
+                        <button id="exportJson" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors">
+                            <i class="fas fa-code mr-2"></i>Export JSON
+                        </button>
+                    </div>
+                </div>
+                <div id="detailedResults"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-16">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-lg mb-2">
+                <i class="fas fa-rocket mr-2"></i>SocialLinkr v2.0
+            </p>
+            <p class="text-gray-400">Built with ❤️ for social media analytics</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentPlatform = 'twitter';
+        let currentAnalysis = null;
+        let categoryChart = null;
+        let domainChart = null;
+
+        // Platform selection
+        document.querySelectorAll('.platform-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentPlatform = this.dataset.platform;
+            });
+        });
+
+        // Analyze button
+        document.getElementById('analyzeBtn').addEventListener('click', async function() {
+            const content = document.getElementById('content').value.trim();
+            if (!content) {
+                alert('Please enter some content to analyze');
+                return;
+            }
+
+            showLoading(true);
+            
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        text: content,
+                        platform: currentPlatform
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentAnalysis = data;
+                    displayResults(data);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error analyzing content: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // Clear button
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            document.getElementById('content').value = '';
+            document.getElementById('results').classList.add('hidden');
+        });
+
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            if (show) {
+                loading.classList.add('active');
+            } else {
+                loading.classList.remove('active');
+            }
+        }
+
+        function displayResults(data) {
+            const { links, analysis } = data;
+            
+            // Update stats cards
+            document.getElementById('totalLinks').textContent = analysis.total_links;
+            document.getElementById('uniqueLinks').textContent = analysis.unique_links;
+            document.getElementById('totalCategories').textContent = Object.keys(analysis.categories).length;
+            
+            // Update risk level
+            const riskLevel = analysis.risk_analysis?.risk_level || 'low';
+            document.getElementById('riskLevel').textContent = riskLevel.charAt(0).toUpperCase() + riskLevel.slice(1);
+            
+            const riskIndicator = document.getElementById('riskIndicator');
+            riskIndicator.className = `p-3 rounded-full ${getRiskColor(riskLevel)}`;
+
+            // Create charts
+            createCategoryChart(analysis.categories);
+            createDomainChart(analysis.top_domains);
+            
+            // Display detailed results
+            displayDetailedResults(analysis);
+            
+            // Show results section
+            document.getElementById('results').classList.remove('hidden');
+            
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getRiskColor(level) {
+            switch(level) {
+                case 'high': return 'bg-red-100 text-red-600';
+                case 'medium': return 'bg-yellow-100 text-yellow-600';
+                default: return 'bg-green-100 text-green-600';
+            }
+        }
+
+        function createCategoryChart(categories) {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            
+            if (categoryChart) {
+                categoryChart.destroy();
+            }
+            
+            const labels = Object.keys(categories);
+            const data = labels.map(label => categories[label].count);
+            const colors = [
+                '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
+                '#06B6D4', '#84CC16', '#F97316', '#EC4899', '#6B7280'
+            ];
+
+            categoryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function createDomainChart(topDomains) {
+            const ctx = document.getElementById('domainChart').getContext('2d');
+            
+            if (domainChart) {
+                domainChart.destroy();
+            }
+            
+            const labels = topDomains.slice(0, 5).map(item => item[0]);
+            const data = topDomains.slice(0, 5).map(item => item[1]);
+
+            domainChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Link Count',
+                        data: data,
+                        backgroundColor: '#3B82F6',
+                        borderColor: '#1D4ED8',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayDetailedResults(analysis) {
+            const container = document.getElementById('detailedResults');
+            let html = '';
+
+            Object.entries(analysis.links_by_category).forEach(([category, links]) => {
+                const categoryData = analysis.categories[category];
+                html += `
+                    <div class="mb-6 p-4 border border-gray-200 rounded-lg">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-3 capitalize">
+                            <i class="fas fa-tag mr-2 text-blue-600"></i>
+                            ${category} (${categoryData.count} links - ${categoryData.percentage}%)
+                        </h4>
+                        <div class="space-y-2">
+                `;
+                
+                links.forEach(link => {
+                    html += `
+                        <div class="flex items-center p-2 bg-gray-50 rounded">
+                            <i class="fas fa-external-link-alt mr-3 text-gray-500"></i>
+                            <a href="${link}" target="_blank" class="text-blue-600 hover:text-blue-800 truncate">${link}</a>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Add CSS for platform buttons
+        const style = document.createElement('style');
+        style.textContent = `
+            .platform-btn {
+                padding: 0.75rem 1.5rem;
+                border: 2px solid #e5e7eb;
+                border-radius: 0.5rem;
+                background: white;
+                color: #6b7280;
+                font-weight: 600;
+                transition: all 0.3s ease;
+                cursor: pointer;
+            }
+            .platform-btn:hover {
+                border-color: #3b82f6;
+                color: #3b82f6;
+            }
+            .platform-btn.active {
+                border-color: #3b82f6;
+                background: #3b82f6;
+                color: white;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
